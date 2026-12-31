@@ -655,8 +655,7 @@ namespace kOS.Module
 
         public static int AssignNewId()
         {
-            var config = PluginConfiguration.CreateForType<kOSProcessor>();
-            config.load();
+            var config = PluginSettings.Load<kOSProcessor>();
             var id = config.GetValue<int>("CpuIDMax") + 1;
             config.SetValue("CpuIDMax", id);
             config.save();

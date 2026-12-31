@@ -75,7 +75,8 @@ namespace kOS.Sound
         public void Awake()
         {
             source = gameObject.AddComponent<AudioSource>();
-            source.loop = true;
+            if (source != null)
+                source.loop = true;
 
             // Dummy test stupid values:
             Attack = 0f;
@@ -98,16 +99,7 @@ namespace kOS.Sound
         public bool BeginProceduralSound(IProceduralSoundWave waveGen, float frequency, float duration, float volume = 1f)
         {
             SetWave(waveGen); // update the wave even if called for a rest note
-            if (frequency > 0)
-            {
-                Volume = volume;
-                noteAttackStart = Time.unscaledTime;
-                noteReleaseStart = Time.unscaledTime + duration;
-                needNoteInit = true;
-                ChangeFrequency(frequency);
-                return true;
-            }
-            return false;
+            return BeginProceduralSound(frequency, duration, volume);
         }
 
 
@@ -122,7 +114,7 @@ namespace kOS.Sound
         /// <returns>false if frequency is less than zero, indicating a rest</returns>
         public bool BeginProceduralSound(float frequency, float duration, float volume = 1f)
         {
-            if (frequency > 0)
+            if (frequency > 0 && source != null && Waveform != null && Waveform.Periods > 0)
             {
                 Volume = volume;
                 noteAttackStart = Time.unscaledTime;
@@ -136,6 +128,11 @@ namespace kOS.Sound
 
         public void Stop()
         {
+            needNoteInit = false;
+            freezeBeganTimestamp = -1f;
+            if (source == null)
+                return;
+
             // We set the volume to 0 and stop the source instead of changing the pitch
             // to 0 because technically AudioSource doesn't want a pitch of 0, and this
             // will close the audio channel entirely preventing sound artifacts.
@@ -146,8 +143,11 @@ namespace kOS.Sound
         public void SetWave(IProceduralSoundWave waveGen)
         {
             Waveform = waveGen;
-            source.Stop(); // stop the source so that the new wave gets queued up
-            needNoteInit = true; // re-sample the pitch value
+            if (source == null)
+                return;
+            // Selecting a waveform on an idle voice must not queue a sound.
+            needNoteInit = waveGen != null && (needNoteInit || source.isPlaying);
+            source.Stop();
         }
 
         /// <summary>
@@ -182,13 +182,15 @@ namespace kOS.Sound
             // We decided in the end that its better to make the sound seem right to the player
             // than to make it realistic to the little Kerbals in their fast-moving universe.
 
+            // A part can lose its AudioSource before Unity stops calling Update.
+            // Use Unity's destroyed-object check before touching any native property.
+            if (source == null || Waveform == null)
+                return;
+
             if (needNoteInit)
                 InitNote();
 
             if (!source.isPlaying)
-                return;
-
-            if (Waveform == null)
                 return;
 
             if (Time.timeScale == 0f) // game is paused (i.e. the Escape Menu is up.)
@@ -272,13 +274,15 @@ namespace kOS.Sound
         /// to use the note's values, and then start the note.</summary>
         private void InitNote()
         {
-            // Keep playing the same sound if it's already playing.
+            needNoteInit = false;
             if (!source.isPlaying)
             {
-                source.clip = (AudioClip)Waveform.Clip;
+                var clip = Waveform.Clip as AudioClip;
+                if (clip == null)
+                    return;
+                source.clip = clip;
                 source.Play();
             }
-            needNoteInit = false;
         }
 
         /// <summary>
@@ -292,7 +296,8 @@ namespace kOS.Sound
             // For example, AudioSource.pitch of 2.0 means "play the sound twice as
             // fast by skipping every other sample point.":
             Frequency = newFrequency;
-            source.pitch = Frequency / Waveform.Periods;
+            if (source != null && Waveform != null && Waveform.Periods > 0)
+                source.pitch = Frequency / Waveform.Periods;
         }
     }
 }

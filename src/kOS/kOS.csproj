@@ -70,6 +70,9 @@
     <Reference Include="UnityEngine.TextRenderingModule">
       <HintPath>..\..\Resources\UnityEngine.TextRenderingModule.dll</HintPath>
     </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>..\..\Resources\UnityEngine.UIModule.dll</HintPath>
+    </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>..\..\Resources\UnityEngine.UI.dll</HintPath>
     </Reference>
@@ -131,6 +134,7 @@
     <Compile Include="Function\Persistence.cs" />
     <Compile Include="Function\Suffixed.cs" />
     <Compile Include="KSPLogger.cs" />
+    <Compile Include="PluginSettings.cs" />
     <Compile Include="Module\Bootstrapper.cs" />
     <Compile Include="Module\kOSCustomParameters.cs" />
     <Compile Include="Module\kOSLightModule.cs" />

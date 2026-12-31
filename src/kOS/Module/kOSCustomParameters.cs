@@ -174,8 +174,7 @@ namespace kOS.Module
             Safe.Utilities.SafeHouse.Logger.SuperVerbose("kOSCustomParameters.CheckMigrateSettings()");
             if (!migrated)
             {
-                var config = PluginConfiguration.CreateForType<kOSCustomParameters>();
-                config.load();
+                var config = PluginSettings.Load<kOSCustomParameters>();
                 var ipu = config.GetValue("InstructionsPerUpdate", -1);
                 // if the ipu is set below zero, it means that the file was created after we switch to
                 // the new system, or that the user selected to prevent future migrations.
@@ -214,8 +213,7 @@ namespace kOS.Module
 
         public void MigrateSettings(bool preventFuture)
         {
-            var config = PluginConfiguration.CreateForType<kOSCustomParameters>();
-            config.load();
+            var config = PluginSettings.Load<kOSCustomParameters>();
             InstructionsPerUpdate = config.GetValue("InstructionsPerUpdate", -1);
             useCompressedPersistence = config.GetValue<bool>("InstructionsPerUpdate");
             showStatistics = config.GetValue<bool>("InstructionsPerUpdate");
@@ -239,8 +237,7 @@ namespace kOS.Module
 
         public void DontMigrate()
         {
-            var config = PluginConfiguration.CreateForType<kOSCustomParameters>();
-            config.load();
+            var config = PluginSettings.Load<kOSCustomParameters>();
             config.SetValue("SettingMigrationComment", "All settings except telnet settings are now stored in the game's save file. Settings stored here will be ignored.");
             config.save();
             migrated = true;
@@ -248,8 +245,7 @@ namespace kOS.Module
 
         public void DontMigrateAndPrevent()
         {
-            var config = PluginConfiguration.CreateForType<kOSCustomParameters>();
-            config.load();
+            var config = PluginSettings.Load<kOSCustomParameters>();
             config.SetValue("InstructionsPerUpdate", -2); // using -2 so it's different from the default value
             config.SetValue("SettingMigrationComment", "All settings except telnet settings are now stored in the game's save file. Settings stored here will be ignored.");
             config.SetValue("PreventFutureMigrationComment", "The user selected to prevent future migration notices when loading or creating save files.  Change the IPU value to a positive value to re-enable migrations.");

@@ -83,6 +83,8 @@ namespace kOS.Sound
 #pragma warning restore CS0618
             AudioClip clip = fileGetter.GetAudioClip();
             AudioSource source = gameObject.AddComponent<AudioSource>();
+            if (source == null)
+                return;
             source.clip = clip;
             sounds[name] = source;
         }
@@ -159,7 +161,7 @@ namespace kOS.Sound
                 return false;
 
             AudioSource source = sounds[name];
-            if (source.clip.loadState != AudioDataLoadState.Loaded)
+            if (source == null || source.clip == null || source.clip.loadState != AudioDataLoadState.Loaded)
                 return false; // the clip is not ready
             if (source.isPlaying)
                 source.Stop();

@@ -98,8 +98,7 @@ namespace kOS.UserIO
         {
             try
             {
-                PluginConfiguration savedPermissions = PluginConfiguration.CreateForType<TelnetMainServer>();
-                savedPermissions.load();
+                PluginConfiguration savedPermissions = PluginSettings.Load<TelnetMainServer>();
                 return savedPermissions.GetValue<bool>("PermanentListenPermission");
             }
             catch (Exception ex)
@@ -117,8 +116,7 @@ namespace kOS.UserIO
         {
             try
             {
-                PluginConfiguration savedPermissions = PluginConfiguration.CreateForType<TelnetMainServer>();
-                savedPermissions.load();
+                PluginConfiguration savedPermissions = PluginSettings.Load<TelnetMainServer>();
                 savedPermissions.SetValue("PermanentListenPermission", newValue);
                 savedPermissions.save();
             }
@@ -141,8 +139,7 @@ namespace kOS.UserIO
         {
             try
             {
-                PluginConfiguration savedPermissions = PluginConfiguration.CreateForType<TelnetMainServer>();
-                savedPermissions.load();
+                PluginConfiguration savedPermissions = PluginSettings.Load<TelnetMainServer>();
                 return savedPermissions.GetValue<bool>("PermanentRealIPPermission");
             }
             catch (Exception ex)
@@ -160,8 +157,7 @@ namespace kOS.UserIO
         {
             try
             {
-                PluginConfiguration savedPermissions = PluginConfiguration.CreateForType<TelnetMainServer>();
-                savedPermissions.load();
+                PluginConfiguration savedPermissions = PluginSettings.Load<TelnetMainServer>();
                 savedPermissions.SetValue("PermanentRealIPPermission", newValue);
                 savedPermissions.save();
             }

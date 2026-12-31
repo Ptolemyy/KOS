@@ -30,13 +30,7 @@ namespace kOS.Suffixed
         private GameObject lineObj;
         private GameObject hatObj;
         private GameObject labelObj;
-        // Deliberately not fixing the following deprecation warning for using GUIText, because I want this
-        // codebase to be back-portable to older KSP versions for RO/RP-1 without too much hassle.  Eventually
-        // it might not work and we may be forced to change this, but the KSP1 lifecycle may be done
-        // by then, so I don't want to make the effort prematurely.
-#pragma warning disable CS0618 // ^^^ see above comment about why this is disabled.
-        private GUIText label;
-#pragma warning restore CS0618
+        private UnityEngine.UI.Text label;
         private string labelStr = "";
         private Vector3 labelLocation;
 
@@ -125,7 +119,7 @@ namespace kOS.Suffixed
         /// </summary>
         public void KOSUpdate(double deltaTime)
         {
-            if (line == null || hat == null) return;
+            if (line == null || hat == null || label == null) return;
             if (scopeLost) // TODO: When collection scope tracking is fixed, we can simply check the link count instead
             {
                 SetShow(false);
@@ -345,21 +339,23 @@ namespace kOS.Suffixed
         {
             if (newShowVal)
             {
-                if (line == null || hat == null)
+                if (line == null || hat == null || label == null)
                 {
                     lineObj = new GameObject("vecdrawLine");
                     hatObj = new GameObject("vecdrawHat");
-                    labelObj = new GameObject("vecdrawLabel", typeof(GUIText));
+                    labelObj = new GameObject("vecdrawLabel", typeof(RectTransform), typeof(Canvas));
+                    labelObj.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+                    var textObj = new GameObject("text", typeof(RectTransform), typeof(UnityEngine.UI.Text));
+                    textObj.transform.SetParent(labelObj.transform, false);
+                    label = textObj.GetComponent<UnityEngine.UI.Text>();
+                    label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                    label.alignment = TextAnchor.MiddleCenter;
+                    label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    label.verticalOverflow = VerticalWrapMode.Overflow;
+                    label.raycastTarget = false;
 
                     line = lineObj.AddComponent<LineRenderer>();
                     hat = hatObj.AddComponent<LineRenderer>();
-                    // Deliberately not fixing the following deprecation warning for using GUIText, because I want this
-                    // codebase to be back-portable to older KSP versions for RO/RP-1 without too much hassle.  Eventually
-                    // it might not work and we may be forced to change this, but the KSP1 lifecycle may be done
-                    // by then, so I don't want to make the effort prematurely.
-#pragma warning disable CS0618 // ^^^ see above comment about why this is disabled.
-                    label = labelObj.GetComponent<GUIText>();
-#pragma warning restore CS0618
 
                     line.useWorldSpace = false;
                     hat.useWorldSpace = false;
@@ -380,13 +376,7 @@ namespace kOS.Suffixed
                     line.material = new Material(vecShader);
                     hat.material = new Material(vecShader);
 
-                    // This is how font loading would work if other fonts were available in KSP:
-                    // Font lblFont = (Font)Resources.Load( "Arial", typeof(Font) );
-                    // SafeHouse.Logger.Log( "lblFont is " + (lblFont == null ? "null" : "not null") );
-                    // _label.font = lblFont;
-
                     label.text = labelStr;
-                    label.anchor = TextAnchor.MiddleCenter;
 
                     PutAtShipRelativeCoords();
                     RenderValues();
@@ -394,7 +384,7 @@ namespace kOS.Suffixed
                 updateHandler.AddObserver(this);
                 line.enabled = true;
                 hat.enabled = Pointy;
-                label.enabled = true;
+                LabelPlacement();
             }
             else
             {
@@ -414,6 +404,7 @@ namespace kOS.Suffixed
                     line.enabled = false;
                     line = null;
                 }
+                if (labelObj != null) UnityEngine.Object.Destroy(labelObj);
                 labelObj = null;
                 hatObj = null;
                 lineObj = null;
@@ -526,6 +517,7 @@ namespace kOS.Suffixed
         /// </summary>
         private void LabelPlacement()
         {
+            if (label == null) return;
             Vector3 screenPos = GetViewportPosFor(shipCenterCoords + labelLocation);
 
             // If the projected location is on-screen:
@@ -534,7 +526,9 @@ namespace kOS.Suffixed
                  && screenPos.y >= 0 && screenPos.y <= 1)
             {
                 label.enabled = true;
-                label.transform.position = screenPos;
+                var anchor = new Vector2(screenPos.x, screenPos.y);
+                label.rectTransform.anchorMin = label.rectTransform.anchorMax = anchor;
+                label.rectTransform.anchoredPosition = Vector2.zero;
             }
             else
             {

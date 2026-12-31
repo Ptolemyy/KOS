@@ -90,8 +90,7 @@ namespace kOS.Suffixed
         {
             try
             {
-                PluginConfiguration config = PluginConfiguration.CreateForType<Config>();
-                config.load();
+                PluginConfiguration config = PluginSettings.Load<Config>();
 
                 foreach (ConfigKey key in keys.Values)
                 {
@@ -131,8 +130,7 @@ namespace kOS.Suffixed
         
         public void SaveConfig()
         {
-            PluginConfiguration config = PluginConfiguration.CreateForType<Config>();
-            config.load();
+            PluginConfiguration config = PluginSettings.Load<Config>();
 
             foreach (ConfigKey key in keys.Values)
             {
@@ -144,8 +142,7 @@ namespace kOS.Suffixed
 
         private void SaveConfigKey(ConfigKey key)
         {
-            PluginConfiguration config = PluginConfiguration.CreateForType<Config>();
-            config.load();
+            PluginConfiguration config = PluginSettings.Load<Config>();
             SaveConfigKey(key, config);
             config.save();
         }
